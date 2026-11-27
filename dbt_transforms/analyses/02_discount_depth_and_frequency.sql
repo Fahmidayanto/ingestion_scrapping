@@ -1,5 +1,3 @@
--- Analisis 2: Kedalaman (depth) dan frekuensi (frequency) diskon per kategori dan platform
-
 SELECT
     p.platform_name,
     f.category,

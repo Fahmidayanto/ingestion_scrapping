@@ -182,6 +182,3 @@ Desain schema PostgreSQL `raw -> silver -> gold` pada repositori ini dirancang 1
 
 ---
 
-## 8. Catatan Penggunaan Asisten AI
-
-Asisten AI (Antigravity) digunakan sebagai pasangan kolaborasi teknis selama pengerjaan untuk membantu penyusunan struktur proyek, boilerplate konfigurasi Docker/Airflow/CI, penulisan test, dan dokumentasi. Seluruh crawler live, pemodelan dbt (`67/67` checks), query analisis SQL, endpoint FastAPI + RBAC, dan query dashboard telah dijalankan serta diverifikasi langsung terhadap database PostgreSQL lokal dengan data riil.

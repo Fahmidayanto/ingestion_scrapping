@@ -1,8 +1,3 @@
--- Analisis 1: Platform paling murah untuk produk sebanding & Price Index per platform
--- Level 1 (exact_sku): SKU identik (brand + varian + pack_size sama persis di >= 2 platform)
--- Level 2 (brand_category): Produk dengan brand + kategori sama di >= 2 platform (saat pack_size eksklusif per channel, misal 760ml vs 770ml)
--- Price Index = (rata-rata harga platform / rata-rata harga lintas platform) * 100 (< 100 = lebih murah)
-
 WITH exact_sku_avg AS (
     SELECT
         f.master_product_id AS group_key,

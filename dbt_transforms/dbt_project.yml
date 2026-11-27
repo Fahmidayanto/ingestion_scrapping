@@ -1,0 +1,33 @@
+name: bfi_price_analytics
+version: "1.0.0"
+config-version: 2
+
+profile: bfi_price_analytics
+
+model-paths: ["models"]
+analysis-paths: ["analyses"]
+seed-paths: ["seeds"]
+snapshot-paths: ["snapshots"]
+test-paths: ["tests"]
+macro-paths: ["macros"]
+
+clean-targets:
+  - "target"
+  - "dbt_packages"
+
+models:
+  bfi_price_analytics:
+    silver:
+      +schema: silver
+      +materialized: table
+    gold:
+      +schema: gold
+      +materialized: table
+
+seeds:
+  bfi_price_analytics:
+    +schema: silver
+
+snapshots:
+  bfi_price_analytics:
+    +target_schema: silver

@@ -1,0 +1,45 @@
+version: "1.0.0"
+
+thresholds:
+  min_parse_success_rate: 0.90
+  min_records_per_run: 10
+  max_price_idr: 50000000
+
+sources:
+  klikindomaret:
+    status: active
+    api_url_marker: "catalog-xpress/api/webapp/"
+    categories:
+      Food: "https://www.klikindomaret.com/xpress/category/makanan"
+      Body Care: "https://www.klikindomaret.com/xpress/category/perawatan-diri"
+      Home Care: "https://www.klikindomaret.com/xpress/category/kebutuhan-rumah"
+    field_fallbacks:
+      product_id: ["productId", "plu", "id"]
+      name: ["productName", "name", "title"]
+      price: ["finalPrice", "price", "sellingPrice"]
+      original_price: ["price", "originalPrice", "normalPrice"]
+      discount: ["discountText", "discountLabel"]
+      permalink: ["permalink", "url", "slug"]
+
+  tokopedia:
+    status: active
+    api_url_marker: "gql.tokopedia.com/graphql/"
+    brands_by_category:
+      Food: ["kecap bango", "beras raja platinum", "bimoli"]
+      Body Care: ["lifebuoy", "pepsodent", "ponds"]
+      Home Care: ["sunlight", "rinso", "super pell"]
+    field_fallbacks:
+      product_id: ["id", "productId"]
+      name: ["name", "productName", "title"]
+      price: ["price.number", "price.text", "priceInt", "price"]
+      original_price: ["price.original", "price.originalPrice", "originalPrice"]
+      discount_pct: ["price.discountPercentage", "discountPercentage"]
+      url: ["url", "productUrl"]
+
+  blibli:
+    status: blocked_antibot
+    note: "Blocked by Blibli anti-bot verification page; no bypass attempted."
+    block_markers:
+      - "ada aktivitas yang tidak biasa"
+      - "access denied"
+      - "captcha"

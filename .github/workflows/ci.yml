@@ -1,0 +1,78 @@
+name: CI - Lint, Unit Tests & dbt Build
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+jobs:
+  lint-and-unit-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install lint & test dependencies
+        run: |
+          pip install --no-cache-dir ruff pytest playwright psycopg2-binary pydantic PyYAML fastapi httpx
+
+      - name: Lint Python sources
+        run: |
+          ruff check crawler/src crawler/tests backend_api/app backend_api/tests
+          python -m py_compile crawler/src/*.py backend_api/app/main.py backend_api/tests/test_api.py
+
+      - name: Run crawler & API unit tests
+        run: pytest -v crawler/tests backend_api/tests
+
+  dbt-build-sample:
+    runs-on: ubuntu-latest
+    needs: lint-and-unit-tests
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: dbt_user
+          POSTGRES_PASSWORD: ci_test_password
+          POSTGRES_DB: bfi_finance
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 5
+
+    env:
+      POSTGRES_HOST: localhost
+      POSTGRES_PORT: "5432"
+      POSTGRES_DB: bfi_finance
+      POSTGRES_USER: dbt_user
+      POSTGRES_PASSWORD: ci_test_password
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dbt-postgres & psql client
+        run: |
+          sudo apt-get update && sudo apt-get install -y postgresql-client
+          pip install --no-cache-dir dbt-postgres>=1.8.0
+
+      - name: Seed sample raw dataset into Postgres
+        run: |
+          PGPASSWORD="$POSTGRES_PASSWORD" psql -h localhost -U "$POSTGRES_USER" -d "$POSTGRES_DB" -f infra/postgres/sample_raw_seed.sql
+
+      - name: Run dbt source freshness, build & compile analyses
+        working-directory: dbt_transforms
+        run: |
+          dbt debug --profiles-dir .
+          dbt source freshness --profiles-dir .
+          dbt build --profiles-dir .
+          dbt compile --profiles-dir .

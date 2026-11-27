@@ -1,0 +1,56 @@
+version: 2
+
+sources:
+  - name: raw
+    database: bfi_finance
+    schema: raw
+    description: >
+      Data hasil crawling mentah (as-is, append-only, idempoten) dari tiap
+      platform kompetitor. Tidak mengandung logika bisnis.
+    loaded_at_field: crawled_at
+    freshness:
+      warn_after: {count: 24, period: hour}
+
+    tables:
+      - name: klikindomaret_products
+        description: Data mentah produk Klik Indomaret Xpress per kategori.
+        freshness:
+          warn_after: {count: 24, period: hour}
+          error_after: {count: 72, period: hour}
+        columns:
+          - name: record_id
+            description: Primary key deterministik SHA-256 (platform|product_id|date).
+            data_tests:
+              - unique
+              - not_null
+          - name: nama_produk
+            data_tests:
+              - not_null
+          - name: price
+            data_tests:
+              - not_null
+          - name: crawled_at
+            data_tests:
+              - not_null
+
+      - name: tokopedia_products
+        description: >
+          Data mentah produk Tokopedia hasil pencarian GraphQL per brand.
+          Freshness warn-only agar blokir CDN Linux headless tidak mematahkan DAG.
+        freshness:
+          warn_after: {count: 24, period: hour}
+        columns:
+          - name: record_id
+            description: Primary key deterministik SHA-256 (platform|product_id|date).
+            data_tests:
+              - unique
+              - not_null
+          - name: nama_produk
+            data_tests:
+              - not_null
+          - name: price
+            data_tests:
+              - not_null
+          - name: crawled_at
+            data_tests:
+              - not_null

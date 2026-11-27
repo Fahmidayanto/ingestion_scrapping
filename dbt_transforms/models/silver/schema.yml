@@ -1,0 +1,50 @@
+version: 2
+
+models:
+  - name: stg_klikindomaret_products
+    description: Data Klik Indomaret yang dibersihkan, dinormalisasi satuannya, dan dideduplikasi.
+    columns:
+      - name: record_id
+        data_tests:
+          - unique
+          - not_null
+      - name: platform_id
+        data_tests:
+          - accepted_values:
+              values: ['klikindomaret']
+      - name: price
+        data_tests:
+          - not_null
+
+  - name: stg_tokopedia_products
+    description: Data Tokopedia yang dibersihkan, dinormalisasi satuannya, dan dideduplikasi.
+    columns:
+      - name: record_id
+        data_tests:
+          - unique
+          - not_null
+      - name: platform_id
+        data_tests:
+          - accepted_values:
+              values: ['tokopedia']
+      - name: price
+        data_tests:
+          - not_null
+
+  - name: int_products_matched
+    description: >
+      Penggabungan lintas platform dengan hybrid product matching (rule-based
+      brand + core tokens + normalized pack size + bundle flag, diperkuat seed
+      product_mapping_seed.csv).
+    columns:
+      - name: record_id
+        data_tests:
+          - unique
+          - not_null
+      - name: master_product_id
+        data_tests:
+          - not_null
+      - name: category
+        data_tests:
+          - accepted_values:
+              values: ['Food', 'Body Care', 'Home Care']

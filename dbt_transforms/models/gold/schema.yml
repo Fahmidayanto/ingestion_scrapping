@@ -1,0 +1,111 @@
+version: 2
+
+models:
+  - name: dim_product_master
+    description: Dimensi produk kanonikal hasil hybrid product matching lintas platform.
+    columns:
+      - name: master_product_id
+        description: Surrogate key MD5 dari canonical_key.
+        data_tests:
+          - unique
+          - not_null
+      - name: canonical_name
+        data_tests:
+          - not_null
+      - name: category
+        data_tests:
+          - not_null
+          - accepted_values:
+              values: ['Food', 'Body Care', 'Home Care']
+      - name: brand
+        data_tests:
+          - not_null
+
+  - name: dim_platform
+    description: Dimensi platform kompetitor.
+    columns:
+      - name: platform_id
+        data_tests:
+          - unique
+          - not_null
+      - name: platform_name
+        data_tests:
+          - not_null
+
+  - name: dim_date
+    description: Dimensi kalender harian untuk analisis tren harga dan hari dalam seminggu.
+    columns:
+      - name: date_key
+        description: Integer YYYYMMDD.
+        data_tests:
+          - unique
+          - not_null
+      - name: full_date
+        data_tests:
+          - unique
+          - not_null
+
+  - name: fct_product_price_daily
+    description: >
+      Tabel fakta harga kompetitor harian (incremental merge).
+      Grain: 1 baris per observasi produk unik per platform per tanggal crawl (record_id).
+    columns:
+      - name: record_id
+        data_tests:
+          - unique
+          - not_null
+      - name: master_product_id
+        data_tests:
+          - not_null
+          - relationships:
+              to: ref('dim_product_master')
+              field: master_product_id
+      - name: platform_id
+        data_tests:
+          - not_null
+          - relationships:
+              to: ref('dim_platform')
+              field: platform_id
+      - name: date_key
+        data_tests:
+          - not_null
+          - relationships:
+              to: ref('dim_date')
+              field: date_key
+      - name: price
+        data_tests:
+          - not_null
+      - name: original_price
+        data_tests:
+          - not_null
+      - name: discount_pct
+        data_tests:
+          - not_null
+
+  - name: fct_price_recommendation
+    description: >
+      Tabel fakta rekomendasi harga batch per produk per tanggal rekomendasi.
+      Grain: 1 baris per master_product_id per date_key per model_version.
+    columns:
+      - name: recommendation_id
+        data_tests:
+          - unique
+          - not_null
+      - name: master_product_id
+        data_tests:
+          - not_null
+          - relationships:
+              to: ref('dim_product_master')
+              field: master_product_id
+      - name: date_key
+        data_tests:
+          - not_null
+          - relationships:
+              to: ref('dim_date')
+              field: date_key
+      - name: recommended_price
+        data_tests:
+          - not_null
+      - name: model_version
+        data_tests:
+          - not_null

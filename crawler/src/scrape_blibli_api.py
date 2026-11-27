@@ -116,7 +116,6 @@ def scrape_blibli(
     scroll_times: int = 5,
     headless: bool = False,
 ) -> list[dict]:
-    # ponytail: Blibli enforces anti-bot blocking on automated sessions; fail fast and use sample fallback per brief
     targets = categories or CATEGORIES
     results: list[dict] = []
     seen_ids: set[str] = set()

@@ -111,7 +111,6 @@ def test_config_load_and_fallback_extraction():
     cfg = obs.load_crawler_config()
     assert cfg["thresholds"]["min_parse_success_rate"] == 0.90
     fallbacks = cfg["sources"]["klikindomaret"]["field_fallbacks"]["name"]
-    # Simulate site changing primary key 'productName' -> fallback 'title'
     drifted_node = {"title": "Kecap Bango 520ml", "sellingPrice": 24500}
     assert obs.extract_with_fallback(drifted_node, fallbacks) == "Kecap Bango 520ml"
     price_fb = cfg["sources"]["klikindomaret"]["field_fallbacks"]["price"]
@@ -165,7 +164,6 @@ def test_structured_json_logger_output():
 
 
 def test_parsers_survive_schema_drift_via_yaml_fallbacks():
-    # Klik Indomaret drifted payload (primary keys productName/price/permalink missing)
     drifted_kl = {
         "items": [
             {
@@ -185,7 +183,6 @@ def test_parsers_survive_schema_drift_via_yaml_fallbacks():
     assert kl_rows[0]["discount"] == "20%"
     assert kl_rows[0]["url"] == "https://www.klikindomaret.com/xpress/indomie-goreng-85g"
 
-    # Tokopedia drifted payload (primary keys name/price.number/url missing)
     drifted_tok = {
         "products": [
             {

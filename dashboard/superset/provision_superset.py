@@ -51,7 +51,6 @@ DATASETS = [
     ("gold_pipeline_freshness_health", "04_pipeline_freshness_health.sql"),
 ]
 
-# Colorblind-safe categorical palette (Tableau-inspired blue/orange/teal)
 CVD_SAFE_SCHEME = "supersetColors"
 
 
@@ -100,7 +99,6 @@ def _sql_metric(expr: str, label: str) -> dict:
 def _chart_specs(ds_ids: dict[str, int]) -> list[dict]:
     """Return 7 perceptually honest charts mapped to gold virtual datasets."""
     return [
-        # Row 1 (KPIs + Freshness)
         {
             "slice_name": "Total Price Observations (Gold)",
             "viz_type": "big_number_total",
@@ -157,7 +155,6 @@ def _chart_specs(ds_ids: dict[str, int]) -> list[dict]:
                 "include_search": False,
             },
         },
-        # Row 2 (Price Comparison + Discount Depth & Frequency)
         {
             "slice_name": "Median Price Comparison by Category & Platform (IDR, Non-Bundle)",
             "viz_type": "echarts_timeseries_bar",
@@ -213,7 +210,6 @@ def _chart_specs(ds_ids: dict[str, int]) -> list[dict]:
                 "bar_stacked": False,
             },
         },
-        # Row 3 (Pricing Recommendation Comparison Bar — full width)
         {
             "slice_name": "Recommended Price vs Competitor Median by Category (IDR)",
             "viz_type": "echarts_timeseries_bar",
@@ -243,7 +239,6 @@ def _chart_specs(ds_ids: dict[str, int]) -> list[dict]:
                 "bar_stacked": False,
             },
         },
-        # Row 4 (SKU Pricing Recommendations Table — full 12-col width, zero overflow)
         {
             "slice_name": "SKU Pricing Recommendations vs Competitor Range",
             "viz_type": "table",
@@ -321,7 +316,6 @@ def main() -> None:
     client = SupersetClient(SUPERSET_URL)
     client.login(SUPERSET_USER, SUPERSET_PASSWORD)
 
-    # 1. Database connection (gold only)
     db_name = "BFI Finance Gold (PostgreSQL)"
     existing_dbs = client.call("GET", "/api/v1/database/?q=(page_size:100)").get("result", [])
     db_id = next((d["id"] for d in existing_dbs if d.get("database_name") == db_name), None)
@@ -347,7 +341,6 @@ def main() -> None:
     else:
         print(f"[SKIP] Database '{db_name}' already exists (id={db_id})")
 
-    # 2. Virtual SQL datasets
     existing_ds = {
         d.get("table_name"): d["id"]
         for d in client.call("GET", "/api/v1/dataset/?q=(page_size:100)").get("result", [])
@@ -370,7 +363,6 @@ def main() -> None:
             print(f"[OK] Created virtual dataset '{table_name}' (id={ds['id']})")
         client.call("PUT", f"/api/v1/dataset/{ds_ids[table_name]}/refresh")
 
-    # 3. Dashboard container
     dash_title = "BFI Competitor Price Analytics"
     existing_dash = client.call("GET", "/api/v1/dashboard/?q=(page_size:100)").get("result", [])
     dash_id = next((d["id"] for d in existing_dash if d.get("dashboard_title") == dash_title), None)
@@ -385,7 +377,6 @@ def main() -> None:
     else:
         print(f"[SKIP] Dashboard '{dash_title}' already exists (id={dash_id})")
 
-    # 4. Charts (idempotent upsert by slice_name)
     existing_charts = {
         c.get("slice_name"): c
         for c in client.call("GET", "/api/v1/chart/?q=(page_size:100)").get("result", [])
@@ -424,7 +415,6 @@ def main() -> None:
             }
         )
 
-    # 5. Assemble 4-row 12-column grid layout & WCAG 1.4.11 (>= 3.0:1) CVD-safe colors
     position_json = _build_position_json(dash_title, created_charts)
     wcag_colors = {
         "Klik Indomaret": "#1F5A99",

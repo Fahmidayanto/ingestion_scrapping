@@ -46,8 +46,8 @@ Thumbs.db
 test-results/
 playwright-report/
 
-# Crawler runtime artefacts (regenerable; committed sample lives in sample_data/)
+# Crawler runtime artefacts
 crawler/data/
 
-# Private assessment prompt / local scratch notes (kept local, excluded from public GitHub)
+# Local notes
 konsep/
